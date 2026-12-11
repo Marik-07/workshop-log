@@ -1,0 +1,18 @@
+[
+  {
+    "id": "sample-1",
+    "createdAt": "2026-12-10T09:30:00.000Z",
+    "workshop": "Git & GitHub",
+    "title": "Created a feature branch, pushed commits and merged a pull request",
+    "tags": ["git", "branching", "code review"],
+    "status": "done"
+  },
+  {
+    "id": "sample-2",
+    "createdAt": "2026-12-10T13:10:00.000Z",
+    "workshop": "Frontend",
+    "title": "Built the page layout and the client-side filtering",
+    "tags": ["html", "css", "javascript"],
+    "status": "done"
+  }
+]
