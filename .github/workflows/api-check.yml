@@ -1,0 +1,52 @@
+name: API check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Start the API
+        run: |
+          cp backend/data.sample.json backend/data.json
+          node backend/server.js &
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:3000/api/health >/dev/null && break
+            sleep 0.5
+          done
+
+      - name: GET /api/health
+        run: curl -s http://localhost:3000/api/health; echo
+
+      - name: GET /api/entries
+        run: curl -s http://localhost:3000/api/entries; echo
+
+      - name: POST /api/entries
+        run: |
+          curl -s -X POST http://localhost:3000/api/entries \
+            -H 'Content-Type: application/json' \
+            -d '{"workshop":"Deployment","title":"Deployed the frontend with GitHub Actions","tags":["ci","pages"],"status":"done"}'
+          echo
+
+      - name: GET /api/entries?workshop=Deployment
+        run: curl -s "http://localhost:3000/api/entries?workshop=Deployment"; echo
+
+      - name: Invalid input is rejected with 400
+        run: |
+          code=$(curl -s -o /tmp/body -w '%{http_code}' -X POST http://localhost:3000/api/entries \
+            -H 'Content-Type: application/json' -d '{"workshop":"","title":""}')
+          echo "status $code"
+          cat /tmp/body; echo
+          test "$code" = "400"
+
+      - name: The frontend is served by the same service
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/)
+          echo "GET / -> $code"
+          test "$code" = "200"
